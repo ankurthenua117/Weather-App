@@ -588,7 +588,7 @@
       
       const [currentView, setCurrentView] = useState("dashboard"); // dashboard, analytics, map, liveFeed, resources
       const [selectedRegion, setSelectedRegion] = useState("all");
-      const [selectedDay, setSelectedDay] = useState("Sat");
+      const [selectedDay, setSelectedDay] = useState(() => new Date().toLocaleDateString("en-US", { weekday: "short" }));
       const [searchQuery, setSearchQuery] = useState("");
       const [isDarkMode, setIsDarkMode] = useState(false);
       const [isSimulating, setIsSimulating] = useState(true);
@@ -607,8 +607,8 @@
       const [inspectingAlert, setInspectingAlert] = useState(null);
 
       // Hero dynamic values based on selection
-      const [activeHeroTemp, setActiveHeroTemp] = useState(27);
-      const [activeHeroCondition, setActiveHeroCondition] = useState("Sunny Cloudy");
+      const [activeHeroTemp, setActiveHeroTemp] = useState(() => ({ Mon: 19, Tue: 17, Wed: 20, Thu: 26, Fri: 28, Sat: 27, Sun: 24 })[new Date().toLocaleDateString("en-US", { weekday: "short" })] || 27);
+      const [activeHeroCondition, setActiveHeroCondition] = useState(() => ({ Mon: "Sunny Cloudy", Tue: "Rain & Showers", Wed: "Rain Lightning", Thu: "Clear Sunny", Fri: "Partly Cloudy", Sat: "Sunny Cloudy", Sun: "Strong Winds" })[new Date().toLocaleDateString("en-US", { weekday: "short" })] || "Sunny Cloudy");
 
       // Auto update Lucide icons whenever DOM changes
       useEffect(() => {
@@ -750,15 +750,24 @@
         if (soundEnabled) playAlertChime('low');
       };
 
-      // Forecast days data
+      // Generate dates for the current Monday-to-Sunday forecast week.
+      const getWeekDateLabel = (dayOffset) => {
+        const now = new Date();
+        const monday = new Date(now);
+        monday.setHours(0, 0, 0, 0);
+        monday.setDate(now.getDate() - ((now.getDay() + 6) % 7) + dayOffset);
+        return monday.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      };
+
+      // Forecast days data (weather values are sample/demo values).
       const forecastDays = [
-        { day: "Mon", date: "27 May", icon: "cloud-sun", temp: "19°", num: 19, cond: "Sunny Cloudy", high: 22, low: 14 },
-        { day: "Tue", date: "28 May", icon: "cloud-rain", temp: "17°", num: 17, cond: "Rain & Showers", high: 20, low: 13 },
-        { day: "Wed", date: "29 May", icon: "cloud-lightning", temp: "20°", num: 20, cond: "Rain Lightning", high: 23, low: 16 },
-        { day: "Thu", date: "30 May", icon: "sun", temp: "26°", num: 26, cond: "Clear Sunny", high: 28, low: 18 },
-        { day: "Fri", date: "31 May", icon: "cloud-sun", temp: "28°", num: 28, cond: "Partly Cloudy", high: 30, low: 19 },
-        { day: "Sat", date: "1 June", icon: "cloud-sun", temp: "27°", num: 27, cond: "Sunny Cloudy", high: 29, low: 15 },
-        { day: "Sun", date: "2 June", icon: "cloud", temp: "24°", num: 24, cond: "Strong Winds", high: 25, low: 16 }
+        { day: "Mon", date: getWeekDateLabel(0), icon: "cloud-sun", temp: "19°", num: 19, cond: "Sunny Cloudy", high: 22, low: 14 },
+        { day: "Tue", date: getWeekDateLabel(1), icon: "cloud-rain", temp: "17°", num: 17, cond: "Rain & Showers", high: 20, low: 13 },
+        { day: "Wed", date: getWeekDateLabel(2), icon: "cloud-lightning", temp: "20°", num: 20, cond: "Rain Lightning", high: 23, low: 16 },
+        { day: "Thu", date: getWeekDateLabel(3), icon: "sun", temp: "26°", num: 26, cond: "Clear Sunny", high: 28, low: 18 },
+        { day: "Fri", date: getWeekDateLabel(4), icon: "cloud-sun", temp: "28°", num: 28, cond: "Partly Cloudy", high: 30, low: 19 },
+        { day: "Sat", date: getWeekDateLabel(5), icon: "cloud-sun", temp: "27°", num: 27, cond: "Sunny Cloudy", high: 29, low: 15 },
+        { day: "Sun", date: getWeekDateLabel(6), icon: "cloud", temp: "24°", num: 24, cond: "Strong Winds", high: 25, low: 16 }
       ];
 
       // Handle selecting a forecast day
@@ -959,7 +968,7 @@
                   </span>
                 </div>
                 <p className="text-xs md:text-sm text-slate-400 font-medium flex items-center gap-2">
-                  <span>Saturday, 1 June 2024</span>
+                  <span>{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
                   <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
                   <span className="text-blue-500 font-semibold">{formatTime()}</span>
                   {isSimulating && (
@@ -1212,7 +1221,7 @@
                           <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
                             {selectedDay === "Sat" ? "Saturday" : forecastDays.find(d => d.day === selectedDay)?.date || selectedDay}
                           </h2>
-                          <p className="text-xs text-slate-400 font-medium">1 June 2024</p>
+                          <p className="text-xs text-slate-400 font-medium">{new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
                         </div>
                         {/* Location Badge */}
                         <span 
